@@ -113,7 +113,7 @@ python ecu_stm32/flash_uart.py --node EPS --port COM4 --monitor
 | Crash latch, buzzer, 0x010 schedule, recovery policy | `common/airbag_state.c` (host-tested) |
 | Crash frame | at once on the first sample over 5 g, then every 100 ms |
 | Buzzer | `pwm_set_pulse_dt()` with `PWM_POLARITY_INVERTED` (active low) |
-| Telemetry line | `LOG_INF` with integer centi-g formatting, parsed by `tools/can_logger.py`; includes `EPS=OK/LOST ABS=OK/LOST` and `OVR=` (skipped 5 ms steps, e.g. after an I2C timeout) |
+| Telemetry line | `LOG_INF` with integer centi-g formatting, parsed by `tools/can_logger.py`; includes `EPS=OK/LOST ABS_NODE=OK/LOST` and `OVR=` (skipped 5 ms steps, e.g. after an I2C timeout) |
 | Hang protection | task watchdog on the IWDG (300 ms) |
 
 `ST=` is Zephyr's `enum can_state` (0 = error-active, 1 = warning, 2 = passive, 3 = bus-off).

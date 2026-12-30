@@ -56,7 +56,7 @@ Capture the whole session from the Airbag USART1: `python tools/can_logger.py --
 
 | # | Action | Pass criterion |
 | :-- | :--- | :--- |
-| 2.1 | Power all three | Airbag line: `EPS=OK ABS=OK`, `TEC=0 REC=0 ST=0` (`ST` is now the Zephyr `can_state`: 0 = error-active) |
+| 2.1 | Power all three | Airbag line: `EPS=OK ABS_NODE=OK`, `TEC=0 REC=0 ST=0` (`ST` is now the Zephyr `can_state`: 0 = error-active) |
 | 2.2 | Let the EPS throttle profile run | ABS motors follow throttle with the soft start, and `RPM=` in the Airbag line follows. Both wheels turn forward: the encoders do not sense direction, so a wheel turning backwards still shows a normal RPM. Fix it by swapping that motor's two wires on the L9110S terminal |
 | 2.3 | Brake > 30 %, then block one wheel by hand | ABS log `ABS: 1`. The blocked wheel is released 50 ms of every 100 ms. A free-running wheel above 100 RPM is **not** released (no lock-decision flicker) |
 | 2.4 | Unplug EPS from the bus | ABS: `[FAILSAFE] no valid 0x100 for 1200 ms`, motors off. Airbag: `EPS=LOST`. Plug it back in: `[RECOVERY]` |

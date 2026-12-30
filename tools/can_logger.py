@@ -2,7 +2,7 @@
 """
 Python CAN/UART Telemetry Logger & Fail-Safe Verifier.
 Connects to the Airbag ECU (CAN sniffer over USART1 @ 115200 bps),
-parses live CAN bus telemetry (Ga, Phanh, RPM, Crash, TEC, REC),
+parses live CAN bus telemetry (Ga, Phanh, Lai, RPM, ABS, Crash, TEC, REC),
 and exports timestamped CSV and raw log files.
 """
 
@@ -19,7 +19,8 @@ import serial.tools.list_ports
 
 TELEMETRY_RE = re.compile(
     r"\[Airbag\]\s+A=\(([-\d.]+),([-\d.]+),([-\d.]+)\)g\s+\|\s+"
-    r"Ga=(\d+)%\s+Phanh=(\d+)%\s+RPM=(\d+)\s+Crash=(\d+)\s+\|\s+"
+    r"Ga=(\d+)%\s+Phanh=(\d+)%\s+Lai=(\d+)\s+"
+    r"RPM=(\d+)\s+ABS=(\d+)\s+Crash=(\d+)\s+\|\s+"
     r"TEC=(\d+)\s+REC=(\d+)\s+ST=(\d+)"
 )
 
@@ -62,7 +63,12 @@ def run_logger(port: str, baud: int, out_dir: Path, duration_s: float | None) ->
         raw_path.open("w", encoding="utf-8") as raw_file,
     ):
         writer = csv.writer(csv_file)
-        writer.writerow(["timestamp", "ax_g", "ay_g", "az_g", "throttle_pct", "brake_pct", "rpm", "crash", "tec", "rec", "can_state"])
+        writer.writerow([
+            "timestamp", "ax_g", "ay_g", "az_g",
+            "throttle_pct", "brake_pct", "steering",
+            "rpm", "abs_active", "crash",
+            "tec", "rec", "can_state",
+        ])
 
         try:
             while True:
@@ -83,8 +89,8 @@ def run_logger(port: str, baud: int, out_dir: Path, duration_s: float | None) ->
 
                 m = TELEMETRY_RE.search(line)
                 if m:
-                    ax, ay, az, ga, phanh, rpm, crash, tec, rec, st = m.groups()
-                    writer.writerow([now_str, ax, ay, az, ga, phanh, rpm, crash, tec, rec, st])
+                    ax, ay, az, ga, phanh, lai, rpm, abs_active, crash, tec, rec, st = m.groups()
+                    writer.writerow([now_str, ax, ay, az, ga, phanh, lai, rpm, abs_active, crash, tec, rec, st])
                     total_frames += 1
                     if int(crash) == 1:
                         crash_frames += 1
